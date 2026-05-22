@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="auth.css">
+  <title>LibroShop | Premium</title>
+</head>
+<body>
+
+  <header>
+    <div class="header-container">
+      <h1>Libro<span>Shop</span></h1>
+      <nav>
+        <div class="search-box">
+          <input type="text" id="search-input" placeholder="Пошук назви, автора...">
+        </div>
+        <div class="nav-actions">
+          <a href="#news-section" class="btn-outline">Новини</a>
+          <a href="#charts-section" class="btn-outline">Аналітика</a>
+          <button id="login-trigger" class="btn-outline">Вхід</button>
+          <button id="cart-trigger" class="cart-btn" aria-label="Кошик">
+            🛒 <mark id="cart-count">0</mark>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <aside class="sidebar">
+      <section class="filter-group">
+        <h3>Жанри</h3>
+        <select id="category-select">
+          <option value="all">Усі жанри</option>
+        </select>
+      </section>
+      <section class="filter-group">
+        <h3>Ціна (грн)</h3>
+        <div class="price-slider-container">
+          <div class="price-inputs">
+            <span>від <span class="price-val" id="price-min-val">0</span></span>
+            <span>до <span class="price-val" id="price-max-val">1000</span></span>
+          </div>
+          <div class="range-wrap">
+            <div class="range-track"><div class="range-fill" id="range-fill"></div></div>
+            <input type="range" id="price-slider-min" min="0" max="1000" value="0"    step="10">
+            <input type="range" id="price-slider-max" min="0" max="1000" value="1000" step="10">
+          </div>
+        </div>
+      </section>
+      <section class="filter-group">
+        <h3>Сортування</h3>
+        <select id="sorting-select">
+          <option value="default">За замовчуванням</option>
+          <option value="asc">Дешевші спочатку</option>
+          <option value="desc">Дорожчі спочатку</option>
+          <option value="name">За алфавітом</option>
+        </select>
+      </section>
+    </aside>
+    <section class="content">
+      <div id="cards" class="books-grid"></div>
+    </section>
+  </main>
+
+  <section id="charts-section">
+    <div class="charts-inner">
+      <h2 class="charts-heading">📊 Аналітика замовлень</h2>
+      <div class="charts-empty-state" id="charts-empty">
+        <span>🛒</span>
+        <p>Додайте книги до кошика, щоб побачити аналітику</p>
+      </div>
+      <div class="charts-container" id="charts-container" style="display:none">
+        <div class="chart-type-switcher">
+          <button class="chart-tab active" data-chart="pie">🥧 Кругова</button>
+          <button class="chart-tab" data-chart="bar">📊 Гістограма</button>
+          <button class="chart-tab" data-chart="line">📈 Графік</button>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="main-chart" width="700" height="360"></canvas>
+        </div>
+        <p class="chart-hint">Дані відображають кількість примірників кожної книги у кошику</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="news-section">
+    <div class="news-inner">
+      <h2 class="news-heading">📰 Новини магазину</h2>
+      <div class="news-layout">
+        <div class="news-sidebar">
+          <ul id="news-list" class="news-list"></ul>
+          <button id="load-more-news" class="btn-load-more">Більше новин ↓</button>
+        </div>
+        <article id="news-article" class="news-article">
+          <p class="news-placeholder">Оберіть новину зі списку, щоб прочитати її.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <div id="cart-drawer" class="cart-drawer" aria-hidden="true">
+    <div class="cart-drawer-header">
+      <span>🛒 Кошик</span>
+      <button id="cart-close" class="drawer-close" aria-label="Закрити">✕</button>
+    </div>
+    <ul id="cart-items" class="cart-items"></ul>
+    <div class="cart-footer">
+      <div class="cart-total">
+        Разом: <strong id="cart-total-val">0</strong> грн
+      </div>
+      <button id="cart-checkout" class="btn-checkout">📦 Відправити замовлення</button>
+    </div>
+  </div>
+  <div id="cart-overlay" class="cart-overlay"></div>
+
+  <div id="drag-ghost" class="drag-ghost" style="display:none">📚</div>
+
+  <!-- AUTH MODAL -->
+  <div id="auth-modal" class="auth-modal" aria-modal="true" role="dialog" aria-hidden="true">
+    <div class="auth-modal-box">
+      <button id="auth-modal-close" class="auth-modal-close" aria-label="Закрити">✕</button>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-tab="login">Вхід</button>
+        <button class="auth-tab" data-tab="register">Реєстрація</button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <div id="auth-login-panel" class="auth-panel active">
+        <div class="auth-header">
+          <div class="auth-logo">📚</div>
+          <h2>Вітаємо назад!</h2>
+          <p>Увійдіть до свого акаунту LibroShop</p>
+        </div>
+        <div id="login-global-error" class="auth-global-error" style="display:none">
+          ⚠️ Невірний логін або пароль. Спробуйте ще раз.
+        </div>
+        <div class="auth-form">
+          <div class="auth-field">
+            <label for="login-username">Логін <span class="req">*</span></label>
+            <div class="auth-input-wrap">
+              <span class="auth-input-icon">👤</span>
+              <input type="text" id="login-username" placeholder="Введіть логін" autocomplete="username">
+            </div>
+          </div>
+          <div class="auth-field">
+            <label for="login-password">Пароль <span class="req">*</span></label>
+            <div class="auth-input-wrap">
+              <span class="auth-input-icon">🔒</span>
+              <input type="password" id="login-password" placeholder="Введіть пароль" autocomplete="current-password">
+              <button type="button" class="auth-eye" data-target="login-password" aria-label="Показати пароль">👁</button>
+            </div>
+          </div>
+          <button id="login-submit" class="auth-submit-btn">Увійти</button>
+        </div>
+        <p class="auth-switch-hint">Немає акаунту? <button class="auth-switch-link" data-to="register">Зареєструватись</button></p>
+      </div>
+
+      <!-- REGISTER FORM -->
+      <div id="auth-register-panel" class="auth-panel">
+        <div class="auth-header">
+          <div class="auth-logo">✨</div>
+          <h2>Створити акаунт</h2>
+          <p>Приєднуйтесь до спільноти читачів LibroShop</p>
+        </div>
+        <div class="auth-form">
+          <div class="auth-fields-row">
+            <div class="auth-field">
+              <label for="reg-firstname">Ім'я <span class="req">*</span></label>
+              <div class="auth-input-wrap">
+                <span class="auth-input-icon">🙂</span>
+                <input type="text" id="reg-firstname" placeholder="Ваше ім'я" autocomplete="given-name">
+              </div>
+              <span class="auth-field-error" id="err-reg-firstname"></span>
+            </div>
+            <div class="auth-field">
+              <label for="reg-lastname">Прізвище</label>
+              <div class="auth-input-wrap">
+                <span class="auth-input-icon">🙂</span>
+                <input type="text" id="reg-lastname" placeholder="Прізвище" autocomplete="family-name">
+              </div>
+            </div>
+          </div>
+          <div class="auth-field">
+            <label for="reg-email">Email <span class="req">*</span></label>
+            <div class="auth-input-wrap">
+              <span class="auth-input-icon">✉️</span>
+              <input type="email" id="reg-email" placeholder="you@email.com" autocomplete="email">
+            </div>
+            <span class="auth-field-error" id="err-reg-email"></span>
+          </div>
+          <div class="auth-field">
+            <label for="reg-username">Логін <span class="req">*</span></label>
+            <div class="auth-input-wrap">
+              <span class="auth-input-icon">👤</span>
+              <input type="text" id="reg-username" placeholder="Придумайте логін (мін. 4 символи)" autocomplete="username">
+            </div>
+            <span class="auth-field-error" id="err-reg-username"></span>
+          </div>
+          <div class="auth-field">
+            <label for="reg-password">Пароль <span class="req">*</span></label>
+            <div class="auth-input-wrap">
+              <span class="auth-input-icon">🔒</span>
+              <input type="password" id="reg-password" placeholder="Мін. 8 символів, літери та цифри" autocomplete="new-password">
+              <button type="button" class="auth-eye" data-target="reg-password" aria-label="Показати пароль">👁</button>
+            </div>
+            <div class="password-strength-bar"><div id="pwd-strength-fill" class="pwd-fill"></div></div>
+            <span class="auth-field-error" id="err-reg-password"></span>
+          </div>
+          <div class="auth-field">
+            <label for="reg-password2">Повторіть пароль <span class="req">*</span></label>
+            <div class="auth-input-wrap">
+              <span class="auth-input-icon">🔒</span>
+              <input type="password" id="reg-password2" placeholder="Введіть пароль ще раз" autocomplete="new-password">
+              <button type="button" class="auth-eye" data-target="reg-password2" aria-label="Показати пароль">👁</button>
+            </div>
+            <span class="auth-field-error" id="err-reg-password2"></span>
+          </div>
+          <p class="auth-req-note"><span class="req">*</span> — обов'язкові поля</p>
+          <button id="register-submit" class="auth-submit-btn">Зареєструватись</button>
+        </div>
+        <p class="auth-switch-hint">Вже є акаунт? <button class="auth-switch-link" data-to="login">Увійти</button></p>
+      </div>
+    </div>
+  </div>
+  <div id="auth-overlay" class="auth-overlay"></div>
+
+  <div id="subscribe-banner" class="subscribe-banner" aria-hidden="true">
+    <p>🔔 Підпишіться на новини LibroShop і дізнавайтеся першими про знижки та новинки!</p>
+    <div class="subscribe-actions">
+      <button id="subscribe-yes" class="sub-btn sub-yes">Підписатись</button>
+      <button id="subscribe-no"  class="sub-btn sub-no">Пізніше</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" aria-live="polite"></div>
+
+  <div id="ad-modal" class="ad-modal" aria-modal="true" role="dialog" aria-hidden="true">
+    <div class="ad-modal-box">
+      <div class="ad-timer-wrap">
+        Закрити через <span id="ad-countdown">7</span> с
+        <svg class="ad-timer-ring" viewBox="0 0 36 36">
+          <circle class="ring-bg"   cx="18" cy="18" r="15" />
+          <circle id="ring-fg" class="ring-fg" cx="18" cy="18" r="15" />
+        </svg>
+      </div>
+      <button id="ad-close" class="ad-close" disabled aria-label="Закрити рекламу">✕</button>
+      <div class="ad-body">
+        <div class="ad-badge">🔥 Акція</div>
+        <h2>Знижка 20% на всі книги серії «Класика»!</h2>
+        <p>Тільки цього тижня — поповніть свою колекцію улюбленими творами за вигідною ціною.</p>
+        <button id="ad-cta" class="btn-cta">Переглянути пропозиції</button>
+      </div>
+    </div>
+  </div>
+  <div id="ad-overlay" class="ad-overlay"></div>
+
+  <button id="up-btn" title="Нагору">↑</button>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
